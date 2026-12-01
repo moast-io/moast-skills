@@ -1,0 +1,89 @@
+{%- comment -%}
+  Video schema for Shopify product pages
+  By Moast (moast.io) | MIT license | https://github.com/moast-io/moast-skills
+
+  Outputs one VideoObject per video in the product's media (Shopify-hosted,
+  YouTube or Vimeo), linked to the product page. Outputs nothing on products
+  without video, so it is safe to add to every product template.
+
+  INSTALL (no code editing, about 2 minutes):
+  1. Shopify admin > Online Store > Themes > Customize.
+  2. In the page selector at the top, choose Products > Default product.
+  3. In the left sidebar, under the product information section, click "Add block"
+     and choose "Custom Liquid". (If your theme has no Custom Liquid block, use
+     "Add section" > "Custom Liquid" instead.)
+  4. Paste this whole file into the Custom Liquid box. Click Save.
+  5. Repeat for any other product templates your store uses.
+  6. Test a product page that has a video at https://search.google.com/test/rich-results
+
+  Nothing shows on the page itself. The block only adds invisible structured data.
+{%- endcomment -%}
+{%- assign mv_found = false -%}
+{%- for media in product.media -%}
+  {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+    {%- assign mv_found = true -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if mv_found -%}
+  {%- assign mv_tz_raw = product.published_at | date: '%z' -%}
+  {%- assign mv_tz = mv_tz_raw | slice: 0, 3 | append: ':' -%}
+  {%- assign mv_tz_min = mv_tz_raw | slice: 3, 2 -%}
+  {%- assign mv_tz = mv_tz | append: mv_tz_min -%}
+  {%- assign mv_upload = product.published_at | date: '%Y-%m-%dT%H:%M:%S' | append: mv_tz -%}
+  {%- assign mv_desc = product.description | strip_html | strip_newlines | strip | truncate: 300 -%}
+  {%- if mv_desc == blank -%}{%- assign mv_desc = product.title -%}{%- endif -%}
+  {%- assign mv_count = 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+  {%- for media in product.media -%}
+    {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+      {%- assign mv_count = mv_count | plus: 1 -%}
+      {%- assign mv_name = media.alt -%}
+      {%- if mv_name == blank or mv_name == product.title -%}
+        {%- assign mv_name = product.title | append: ' video' -%}
+        {%- if mv_count > 1 -%}{%- assign mv_name = mv_name | append: ' ' | append: mv_count -%}{%- endif -%}
+      {%- endif -%}
+      {%- assign mv_thumb = media.preview_image | image_url: width: 1280 -%}
+      {%- assign mv_thumb_start = mv_thumb | slice: 0, 2 -%}
+      {%- if mv_thumb_start == '//' -%}{%- assign mv_thumb = 'https:' | append: mv_thumb -%}{%- endif -%}
+      {%- if mv_count > 1 -%},{%- endif %}
+    {
+      "@type": "VideoObject",
+      "name": {{ mv_name | json }},
+      "description": {{ mv_desc | json }},
+      "thumbnailUrl": {{ mv_thumb | json }},
+      "uploadDate": {{ mv_upload | json }},
+      {%- if media.media_type == 'video' -%}
+        {%- assign mv_src = '' -%}
+        {%- assign mv_best = 0 -%}
+        {%- for source in media.sources -%}
+          {%- if source.format == 'mp4' and source.height > mv_best -%}
+            {%- assign mv_src = source.url -%}
+            {%- assign mv_best = source.height -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if mv_src == '' -%}{%- assign mv_src = media.sources.first.url -%}{%- endif -%}
+        {%- assign mv_src_start = mv_src | slice: 0, 2 -%}
+        {%- if mv_src_start == '//' -%}{%- assign mv_src = 'https:' | append: mv_src -%}{%- endif %}
+      "contentUrl": {{ mv_src | json }},
+        {%- if media.duration > 0 -%}
+          {%- assign mv_secs = media.duration | divided_by: 1000 %}
+      "duration": "PT{{ mv_secs }}S",
+        {%- endif -%}
+      {%- elsif media.host == 'youtube' %}
+      "embedUrl": "https://www.youtube.com/embed/{{ media.external_id }}",
+      {%- elsif media.host == 'vimeo' %}
+      "embedUrl": "https://player.vimeo.com/video/{{ media.external_id }}",
+      {%- endif %}
+      "about": { "@id": {{ canonical_url | append: '#product' | json }} },
+      "url": {{ canonical_url | json }}
+    }
+    {%- endif -%}
+  {%- endfor %}
+  ]
+}
+</script>
+{%- endif -%}
