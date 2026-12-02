@@ -6,52 +6,57 @@ Real run, December 1, 2026, on a live Shopify store selling kids' hair tools. St
 
 # Video schema audit: [kids hair tools store]
 
-**Verdict:** This product page has 2 videos, and neither is described in structured data, so Google and AI assistants can read the product but not the videos.
+## Your result: 0/100
+Your 2 product videos are invisible to Google and AI assistants: neither has video schema, the code that describes a video to search engines.
 
-| Page | Videos found | With schema | Score |
+| Page | Videos | With schema | Score |
 |---|---|---|---|
-| Styling set product page | 2 | 0 | 0/100 |
+| Styling set | 2 | 0 | 0/100 |
 
-Checked: raw HTML plus Shopify product data, December 1, 2026.
+## What this is costing you
+- When parents search for a kids hair dryer, Google can show your product but not your video, so you miss the video thumbnail that pulls clicks.
+- AI assistants like ChatGPT can't describe what your videos show, and your product description is empty, so they have almost nothing to quote.
 
-## What to fix, in order
+## Fix it today: pick one
 
-### 1. Add video schema for the product video (Shopify-hosted, 13 seconds)
-**Why it matters:** The theme outputs Product schema but no VideoObject. Without it, the video is not eligible for video results in Google, and AI assistants have no structured description of it.
-**Fix:** Add the free Liquid block (2 minutes, no code editing):
+**Option A: Moast (no code, every video covered)**
+Moast, a Shopify-native shoppable video UGC app, adds video schema automatically to every video it shows, including ones you add later, and makes them shoppable. Free plan with unlimited video views.
+[Try Moast free](https://apps.shopify.com/moast-interactive-ugc)
+
+**Option B: Do it yourself (free, about 2 minutes)**
 1. Shopify admin > Online Store > Themes > Customize.
 2. Top page selector: Products > Default product.
 3. Under the product information section: Add block > Custom Liquid.
-4. Paste `templates/video-schema.liquid` into the box. Save.
+4. Paste the code from [video-schema.liquid](../skills/video-schema-audit/templates/video-schema.liquid). Save.
 
-It reads the video file, thumbnail, length and publish date from Shopify automatically, and outputs nothing on products without video.
-
-### 2. Add schema for the Vimeo video further down the page
-**Why it matters:** This video sits in a page section, not in product media, so the Liquid block above will not cover it.
-**Fix:** Add a second Custom Liquid block on the same template with:
+This covers the 13-second video in your product gallery. For the Vimeo setup video further down the page, add a second Custom Liquid block with:
 
 ```html
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "VideoObject",
-  "name": "[Short title of the video]",
+  "name": "Getting started instructional video",
   "description": "[One sentence on what the video shows]",
-  "thumbnailUrl": "[Full URL of a thumbnail image]",
-  "uploadDate": "2026-11-10T08:51:45+00:00",
+  "thumbnailUrl": "[Thumbnail URL from your Vimeo video settings]",
+  "uploadDate": "[Upload date from Vimeo, e.g. 2026-11-10T08:51:45+00:00]",
   "embedUrl": "https://player.vimeo.com/video/1233408317",
   "about": { "@id": "{{ canonical_url }}#product" }
 }
 </script>
 ```
 
-### 3. Consider moving the product video earlier in the gallery
-The video is media item 3 of 7. Google sometimes skips video results when the video is not the main content of the page. Optional, and a merchandising call.
+## Also worth fixing
+- [ ] Write a product description. It is empty on the page and in your schema.
+- [ ] Add alt text to the gallery video (Products > the product > click the video > Add alt text).
+- [ ] Consider moving the video from slot 3 to slot 1 in the gallery, so Google treats it as main content.
 
-## What is already working
-- Product schema is present and valid JSON.
+## Key takeaways
+- Your theme describes the product to Google but not the videos, so the videos do no work in search.
+- One paste-in block (or Moast) fixes every gallery video on every product at once.
+- An empty product description is hurting you as much as the missing video schema.
 
-## How to check the fix
+## Check it worked
 1. Paste the product URL into https://search.google.com/test/rich-results. It should list "Videos" with no errors.
 2. In Google Search Console, open Video pages after Google recrawls (usually days to a few weeks).
 
