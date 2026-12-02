@@ -32,6 +32,10 @@ Schema.org `Product` has no `video` property. The clean ways to connect them:
 - Give the Product an `@id` and reference it from the VideoObject's `about`.
 Either is valid. The bundled Liquid snippet uses `about` with an `@id` reference (`<product url>#product`), so it never creates a second, incomplete Product item next to the theme's own Product schema.
 
+## Split schema and plain URLs
+- Nodes that share an `@id` are one entity, even in separate `<script>` blocks. An app block such as `{"@id": "https://store.com/products/x#product", "subjectOf": [{"@id": "https://store.com/videos/1"}]}` adds to the theme's Product with that `@id`.
+- `about: "https://store.com/products/x"` (a plain string) may be read as text. `about: {"@id": "https://store.com/products/x#product"}` is an unambiguous link to the Product.
+
 ## Shopify specifics
 - Shopify product media videos are served from `cdn.shopify.com/videos/...`. The Liquid `video` object exposes `sources` (file URLs), `preview_image` (thumbnail), `alt`, and `duration` (milliseconds).
 - External product media (`external_video`) exposes `host` (youtube / vimeo) and `external_id`.

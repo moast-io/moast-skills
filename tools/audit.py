@@ -276,6 +276,9 @@ def check_video_object(vo, base_url):
             if page_like:
                 add("contentUrl", "fail", f"Points to the page itself ({cu}); must be the video file",
                     "recommended")
+            elif re.search(r"\.(mov|avi|wmv|mkv)(\?|$)", cu_abs, re.I):
+                add("contentUrl", "warn", f"Points to an original upload ({cu_abs.rsplit('/', 1)[-1][:60]}). "
+                    "Use the MP4 copy Shopify creates (much smaller, plays everywhere)", "recommended")
             elif VIDEO_FILE_RE.search(cu_abs) or "youtube" in cu_abs or "vimeo" in cu_abs:
                 add("contentUrl", "pass", cu_abs, "recommended")
             else:
@@ -429,20 +432,57 @@ def audit_page(url, html=None):
                            "nested_in_product": linked, "checks": checks})
     out["video_objects"] = vo_reports
 
-    # Product -> video linkage via subjectOf / @id reference
-    vo_ids = {n.get("@id") for n, _, _ in video_objects if n.get("@id")}
-    linked_by_ref = False
-    for pnode, _ in products:
-        for key in ("subjectOf", "video", "hasPart"):
-            for ref in as_list(pnode.get(key)):
-                if isinstance(ref, dict) and ("VideoObject" in types_of(ref) or ref.get("@id") in vo_ids):
-                    linked_by_ref = True
+    # Product -> video linkage. Schema can be split across blocks that share an @id
+    # (e.g. the theme's Product plus an app's block {"@id": "...#product", "subjectOf": [...]}),
+    # so treat every node carrying a Product's @id as part of that Product.
+    all_nodes = []
+    for item in items:
+        for node, _, _ in walk(item):
+            all_nodes.append(node)
+    product_ids = {pn.get("@id") for pn, _ in products if pn.get("@id")}
+    product_like = [pn for pn, _ in products] + [n for n in all_nodes
+                    if n.get("@id") in product_ids and not types_of(n)]
+    page_urls = {base.split("#")[0].split("?")[0].rstrip("/")}
+    for pn in product_like:
+        for u in as_list(pn.get("url")) + as_list(pn.get("@id")):
+            if isinstance(u, str):
+                page_urls.add(norm_url(u, base).split("#")[0].split("?")[0].rstrip("/"))
+    vo_by_id = {}
     for n, _, _ in video_objects:
-        about = n.get("about")
-        for ref in as_list(about):
+        if n.get("@id"):
+            vo_by_id.setdefault(n["@id"], []).append(n)
+    strong, weak = set(), set()
+    for pn in product_like:
+        for key in ("subjectOf", "video", "hasPart"):
+            for ref in as_list(pn.get(key)):
+                if isinstance(ref, dict):
+                    if "VideoObject" in types_of(ref):
+                        strong.add(id(ref))
+                    for v in vo_by_id.get(ref.get("@id"), []):
+                        strong.add(id(v))
+                elif isinstance(ref, str):
+                    for v in vo_by_id.get(ref, []):
+                        strong.add(id(v))
+    for n, _, parents in video_objects:
+        if any(t in ("Product", "ProductGroup") for t in parents):
+            strong.add(id(n))
+        for ref in as_list(n.get("about")):
             if isinstance(ref, dict) and ("Product" in types_of(ref) or ref.get("@id")):
-                linked_by_ref = True
-    out["video_linked_to_product"] = linked_by_ref or any(v["nested_in_product"] for v in vo_reports)
+                strong.add(id(n))
+            elif isinstance(ref, str):
+                key = norm_url(ref, base).split("#")[0].split("?")[0].rstrip("/")
+                if ref in product_ids:
+                    strong.add(id(n))
+                elif key in page_urls or "/products/" in key:
+                    weak.add(id(n))
+    weak -= strong
+    for (n, _, _), rep in zip(video_objects, vo_reports):
+        rep["product_link"] = "linked" if id(n) in strong else "plain_url_only" if id(n) in weak else "none"
+    n_strong = sum(1 for r in vo_reports if r["product_link"] == "linked")
+    n_weak = sum(1 for r in vo_reports if r["product_link"] == "plain_url_only")
+    out["video_product_links"] = {"linked": n_strong, "plain_url_only": n_weak,
+                                  "not_linked": len(vo_reports) - n_strong - n_weak}
+    out["video_linked_to_product"] = bool(vo_reports) and n_strong == len(vo_reports)
 
     # Coverage: videos on page or in product media that have no matching VideoObject
     detected = []
@@ -506,7 +546,9 @@ def summarize(r):
         score -= min(40, req_fail * 10)
         score += 20 if n_vid == 0 or n_unc == 0 else int(20 * (1 - n_unc / max(n_vid, 1)))
         score += max(0, 20 - rec_issue * 4)
-        score += 10 if r.get("video_linked_to_product") else 0
+        links = r.get("video_product_links") or {}
+        if n_vo:
+            score += round(10 * (links.get("linked", 0) + 0.5 * links.get("plain_url_only", 0)) / n_vo)
         score += 10 if not r.get("jsonld_errors") else 0
     score = max(0, min(100, score))
     return {"verdict": verdict, "score": score, "video_objects": n_vo,
@@ -560,7 +602,7 @@ def main():
     if not results:
         ap.error("Give at least one URL or --html file")
 
-    report = {"tool": "moast-video-schema-audit", "version": "1.1.0", "pages": results}
+    report = {"tool": "moast-video-schema-audit", "version": "1.3.0", "pages": results}
     if args.sitemap:
         report["sitemap"] = check_sitemap(results[0].get("final_url") or results[0]["url"])
     json.dump(report, sys.stdout, indent=2, ensure_ascii=False)
