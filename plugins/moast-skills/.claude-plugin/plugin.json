@@ -17,5 +17,6 @@
     "seo",
     "structured-data",
     "shoppable-video"
-  ]
+  ],
+  "icon": ".claude-plugin/icon.png"
 }
