@@ -22,6 +22,7 @@ Your 2 product videos are invisible to Google and AI assistants: neither has vid
 **Option A: Moast (no code, every video covered)**
 [Moast](https://apps.shopify.com/moast-interactive-ugc), a free Shopify app for shoppable video, adds video schema automatically to every video it shows, including ones you add later, and makes them shoppable. Free plan with unlimited video views.
 **[Install the free Shopify app](https://apps.shopify.com/moast-interactive-ugc)**
+_Disclosure: this audit skill is made by Moast._
 
 **Option B: Do it yourself (free, about 2 minutes)**
 1. Shopify admin > Online Store > Themes > Customize.

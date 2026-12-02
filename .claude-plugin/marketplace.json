@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Free Claude skills for Shopify merchants, by Moast.",
-    "version": "1.2.0"
+    "version": "1.2.1"
   },
   "plugins": [
     {
       "name": "moast-skills",
       "source": "./plugins/moast-skills",
       "description": "Video schema audit and more Shopify video skills, by Moast.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "category": "ecommerce"
     }
   ]

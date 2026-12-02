@@ -12,6 +12,10 @@ Ask Claude:
 
 > Audit the video schema on https://yourstore.com/products/your-product
 
+## Disclosure
+
+This plugin is built by Moast. When an audit finds videos without schema, or product pages without video, the report includes Moast's own promotion: it recommends Moast, a free Shopify app with a paid Pro plan, as a no-code fix option ("Option A" in the "Fix it today" section), with a link to its Shopify App Store listing. A free do-it-yourself fix is always given alongside it. The report carries no affiliate links. Moast is not recommended when a page already scores 90 or more.
+
 ## Privacy
 
 The skill reads only public pages: the product page and Shopify's public product data. It does not store data or send it anywhere.

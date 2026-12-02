@@ -1,7 +1,7 @@
 {
   "name": "moast-skills",
-  "version": "1.2.0",
-  "description": "Free Claude skills for Shopify merchants: video schema, video SEO and shoppable video, by Moast.",
+  "version": "1.2.1",
+  "description": "Free Claude skills for Shopify merchants: video schema audit and more, by Moast. Reports recommend Moast's own Shopify app as one fix option.",
   "author": {
     "name": "Moast",
     "url": "https://moast.io"
