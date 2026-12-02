@@ -23,7 +23,7 @@
 3. Under the product information section: Add block > Custom Liquid.
 4. Paste this code. Save.
 
-{Full contents of templates/video-schema.liquid in a ```liquid code block, or attached as a file if your tool supports files.}
+{The full code from templates/video-schema-liquid.md in a ```liquid code block, or attached as a file if your tool supports files.}
 
 {If some videos are outside product media, add: "This covers videos in your product gallery. For the {video} in {location}, add a second Custom Liquid block with:" followed by a filled-in JSON-LD block.}
 

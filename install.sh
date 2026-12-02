@@ -7,7 +7,7 @@ TARGET="${HOME}/.claude/skills"
 if [[ "${1:-}" == "--target" && -n "${2:-}" ]]; then TARGET="$2"; fi
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$TARGET"
-for dir in "$HERE"/skills/*/; do
+for dir in "$HERE"/plugins/moast-skills/skills/*/; do
   name="$(basename "$dir")"
   rm -rf "${TARGET:?}/$name"
   cp -R "$dir" "$TARGET/$name"

@@ -27,7 +27,7 @@ Your 2 product videos are invisible to Google and AI assistants: neither has vid
 1. Shopify admin > Online Store > Themes > Customize.
 2. Top page selector: Products > Default product.
 3. Under the product information section: Add block > Custom Liquid.
-4. Paste the code from [video-schema.liquid](../skills/video-schema-audit/templates/video-schema.liquid). Save.
+4. Paste the code from [video-schema.liquid](../plugins/moast-skills/skills/video-schema-audit/templates/video-schema-liquid.md). Save.
 
 This covers the 13-second video in your product gallery. For the Vimeo setup video further down the page, add a second Custom Liquid block with:
 

@@ -8,7 +8,7 @@ Each skill is a guided workflow Claude runs for you. Ask in plain words, get a f
 
 | Skill | What it does | Needs |
 |---|---|---|
-| [video-schema-audit](skills/video-schema-audit) | Checks whether the videos on your product pages are described in structured data Google and AI assistants can read. Returns a scored report and a copy-paste fix for Shopify. | Nothing. Works on any public store. |
+| [video-schema-audit](plugins/moast-skills/skills/video-schema-audit) | Checks whether the videos on your product pages are described in structured data Google and AI assistants can read. Returns a scored report and a copy-paste fix for Shopify. | Nothing. Works on any public store. |
 
 More video and ecommerce skills are on the way.
 
@@ -28,7 +28,7 @@ bash moast-skills/install.sh
 
 ### Claude desktop and claude.ai
 1. Download this repo as a ZIP (Code > Download ZIP) and unzip it.
-2. Zip the `skills/video-schema-audit` folder on its own.
+2. Zip the `plugins/moast-skills/skills/video-schema-audit` folder on its own.
 3. In Claude, go to Settings > Capabilities > Skills, click Upload skill, and choose that ZIP.
 
 ## Use it
@@ -49,22 +49,27 @@ You get:
 
 ## How it works
 
-The skill runs a small Python script (standard library only) that reads the page's raw HTML and Shopify's public product JSON, then checks every `VideoObject` against [Google's video structured data rules](https://developers.google.com/search/docs/appearance/structured-data/video). Claude turns the findings into a plain-language report.
+The skill tells Claude how to read a product page's raw HTML and Shopify's public product data, check every `VideoObject` against [Google's video structured data rules](https://developers.google.com/search/docs/appearance/structured-data/video), score the page, and write a plain-language report with fixes. It uses Claude's own tools (web fetch, a browser, or code), so there is nothing to install beyond the skill.
 
-When the page cannot be fetched directly, the skill falls back to a browser tool or pasted page source.
+Developers can also run the same checks from the command line with the optional script in `tools/audit.py` (Python standard library only):
+
+```bash
+python3 tools/audit.py https://yourstore.com/products/your-product --sitemap
+```
 
 ## Repository layout
 
 ```
-.claude-plugin/        Claude Code plugin and marketplace manifests
-skills/
-  video-schema-audit/
-    SKILL.md           Instructions Claude follows
-    scripts/audit.py   Page fetcher and checker
-    references/        Google rules summary, rendered-page snippet
-    templates/         Report template, Shopify Liquid fix
-examples/              Sample audits on real stores
-install.sh             Manual installer for Claude Code
+.claude-plugin/marketplace.json   Marketplace manifest
+plugins/moast-skills/             The plugin (what Claude installs)
+  .claude-plugin/plugin.json
+  skills/video-schema-audit/
+    SKILL.md                      Instructions Claude follows
+    references/                   Google rules summary, rendered-page snippet
+    templates/                    Report template, Shopify Liquid fix
+examples/                         Sample audit on a real store
+tools/audit.py                    Optional command-line checker
+install.sh                        Manual installer for Claude Code
 ```
 
 ## Contributing

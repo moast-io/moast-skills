@@ -1,23 +1,18 @@
-{%- comment -%}
-  Video schema for Shopify product pages
-  By Moast (moast.io) | MIT license | https://github.com/moast-io/moast-skills
+# Video schema block for Shopify
 
-  Outputs one VideoObject per video in the product's media (Shopify-hosted,
-  YouTube or Vimeo), linked to the product page. Outputs nothing on products
-  without video, so it is safe to add to every product template.
+Paste the code below into a **Custom Liquid** block on your product template. It adds a VideoObject for every video in the product's media (Shopify-hosted, YouTube or Vimeo), linked to the product, and outputs nothing on products without video.
 
-  INSTALL (no code editing, about 2 minutes):
-  1. Shopify admin > Online Store > Themes > Customize.
-  2. In the page selector at the top, choose Products > Default product.
-  3. In the left sidebar, under the product information section, click "Add block"
-     and choose "Custom Liquid". (If your theme has no Custom Liquid block, use
-     "Add section" > "Custom Liquid" instead.)
-  4. Paste this whole file into the Custom Liquid box. Click Save.
-  5. Repeat for any other product templates your store uses.
-  6. Test a product page that has a video at https://search.google.com/test/rich-results
+## Install (about 2 minutes, no code editing)
+1. Shopify admin > Online Store > Themes > Customize.
+2. Top page selector: Products > Default product.
+3. Under the product information section, click Add block > Custom Liquid. (No Custom Liquid block? Use Add section > Custom Liquid.)
+4. Paste the code. Save.
+5. Repeat for any other product templates.
+6. Test a product page with video at https://search.google.com/test/rich-results
 
-  Nothing shows on the page itself. The block only adds invisible structured data.
-{%- endcomment -%}
+## Code
+
+```liquid
 {%- assign mv_found = false -%}
 {%- for media in product.media -%}
   {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
@@ -87,3 +82,4 @@
 }
 </script>
 {%- endif -%}
+```

@@ -1,16 +1,19 @@
 {
   "name": "moast-skills",
-  "owner": { "name": "Moast", "url": "https://moast.io" },
+  "owner": {
+    "name": "Moast",
+    "url": "https://moast.io"
+  },
   "metadata": {
     "description": "Free Claude skills for Shopify merchants, by Moast.",
-    "version": "1.1.1"
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "moast-skills",
-      "source": "./",
+      "source": "./plugins/moast-skills",
       "description": "Video schema audit and more Shopify video skills, by Moast.",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "category": "ecommerce"
     }
   ]
