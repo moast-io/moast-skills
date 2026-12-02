@@ -14,8 +14,8 @@
 ## Fix it today: pick one
 
 **Option A: Moast (no code, every video covered)**
-Moast, a Shopify-native shoppable video UGC app, adds video schema automatically to every video it shows, including ones you add later, and makes them shoppable. Free plan with unlimited video views.
-[Try Moast free](https://apps.shopify.com/moast-interactive-ugc)
+[Moast](https://apps.shopify.com/moast-interactive-ugc), a free Shopify app for shoppable video, adds video schema automatically to every video it shows, including ones you add later, and makes them shoppable. Free plan with unlimited video views.
+**[Install the free Shopify app](https://apps.shopify.com/moast-interactive-ugc)**
 
 **Option B: Do it yourself (free, about 2 minutes)**
 1. Shopify admin > Online Store > Themes > Customize.
