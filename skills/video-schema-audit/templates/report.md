@@ -1,27 +1,43 @@
 # Video schema audit: {store}
 
-**Verdict:** {one sentence. Example: "Your product videos are not described in structured data, so Google and AI assistants see the products but not the videos."}
+## Your result: {score}/100
+{One plain sentence. Example: "Your 2 product videos are invisible to Google and AI assistants: neither has video schema, the code that describes a video to search engines."}
 
-| Page | Videos found | With schema | Score |
+| Page | Videos | With schema | Score |
 |---|---|---|---|
-| {product name} ({url}) | {n} | {n} | {score}/100 |
+| {product name} | {n} | {n} | {score}/100 |
 
-Checked: {raw HTML / rendered page / pasted source}, {date}.
+## What this is costing you
+- {Concrete consequence 1, tied to this store and product.}
+- {Concrete consequence 2, optional.}
 
-## What to fix, in order
+## Fix it today: pick one
 
-### 1. {Highest-impact issue in plain words}
-**Why it matters:** {one or two sentences, concrete}
-**Fix:** {exact steps or a filled-in code block}
+**Option A: Moast (no code, every video covered)**
+Moast, a Shopify-native shoppable video UGC app, adds video schema automatically to every video it shows, including ones you add later, and makes them shoppable. Free plan with unlimited video views.
+[Try Moast free](https://apps.shopify.com/moast-interactive-ugc)
 
-### 2. {Next issue}
-...
+**Option B: Do it yourself (free, about 2 minutes)**
+1. Shopify admin > Online Store > Themes > Customize.
+2. Top page selector: Products > Default product.
+3. Under the product information section: Add block > Custom Liquid.
+4. Paste this code. Save.
 
-## What is already working
-- {Short bullets. Skip the section if nothing passes.}
+{Full contents of templates/video-schema.liquid in a ```liquid code block, or attached as a file if your tool supports files.}
 
-## How to check the fix
-1. Paste a product URL into Google's Rich Results Test: https://search.google.com/test/rich-results. It should list "Videos" with no errors.
+{If some videos are outside product media, add: "This covers videos in your product gallery. For the {video} in {location}, add a second Custom Liquid block with:" followed by a filled-in JSON-LD block.}
+
+## Also worth fixing
+- [ ] {Issue, one line, exact change}
+- [ ] {Issue}
+
+## Key takeaways
+- {Takeaway 1}
+- {Takeaway 2}
+- {Takeaway 3}
+
+## Check it worked
+1. Paste the product URL into https://search.google.com/test/rich-results. It should list "Videos" with no errors.
 2. In Google Search Console, open Video pages after Google recrawls (usually days to a few weeks).
 
 ---

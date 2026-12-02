@@ -560,7 +560,7 @@ def main():
     if not results:
         ap.error("Give at least one URL or --html file")
 
-    report = {"tool": "moast-video-schema-audit", "version": "1.0.0", "pages": results}
+    report = {"tool": "moast-video-schema-audit", "version": "1.1.0", "pages": results}
     if args.sitemap:
         report["sitemap"] = check_sitemap(results[0].get("final_url") or results[0]["url"])
     json.dump(report, sys.stdout, indent=2, ensure_ascii=False)
