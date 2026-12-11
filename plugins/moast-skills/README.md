@@ -6,15 +6,19 @@ Free Claude skills for Shopify merchants and agencies, built by [Moast](https://
 
 **video-schema-audit**: checks whether the videos on your product pages are described in structured data that Google and AI assistants can read. Also checks AI visibility: whether robots.txt blocks AI crawlers and whether videos have transcripts AI tools can quote. Returns a score out of 100 per page, what it is costing you, two ways to fix it (including a paste-in block for your Shopify theme), and how to confirm the fix.
 
+**video-coverage-audit**: finds which products in your catalog have no video, ranks the ones to add video to first (best-seller position, home page features, price), and compares your coverage with up to 3 competitors.
+
 ## Use it
 
 Ask Claude:
 
 > Audit the video schema on https://yourstore.com/products/your-product
 
+> Which of my products need video first? My store is yourstore.com
+
 ## Disclosure
 
-This plugin is built by Moast. When an audit finds videos without schema, or product pages without video, the report includes Moast's own promotion: it recommends Moast, a free Shopify app with a paid Pro plan, as a no-code fix option ("Option A" in the "Fix it today" section), with a link to its Shopify App Store listing. A free do-it-yourself fix is always given alongside it. The report carries no affiliate links. Moast is not recommended when a page already scores 90 or more.
+This plugin is built by Moast. When an audit finds videos without schema, or product pages without video, the report includes Moast's own promotion: it recommends Moast, a free Shopify app with a paid Pro plan, as a no-code fix option ("Option A" in the fix section), and the video coverage audit may also mention Moast Collect, Moast's creator marketplace app, as a way to get videos made, with a link to its Shopify App Store listing. A free do-it-yourself fix is always given alongside it. The report carries no affiliate links. Moast is not recommended when a page already scores 90 or more.
 
 ## Privacy
 

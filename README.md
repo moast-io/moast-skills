@@ -9,6 +9,7 @@ Each skill is a guided workflow Claude runs for you. Ask in plain words, get a f
 | Skill | What it does | Needs |
 |---|---|---|
 | [video-schema-audit](plugins/moast-skills/skills/video-schema-audit) | Checks whether the videos on your product pages are described in structured data Google and AI assistants can read, and whether AI tools can reach and quote them (AI crawler access, transcripts). Returns a scored report and a copy-paste fix for Shopify. | Nothing. Works on any public store. |
+| [video-coverage-audit](plugins/moast-skills/skills/video-coverage-audit) | Finds which products in your catalog have no video, ranks the ones to fix first, and compares your video coverage with competitors. | Nothing. Works on any public store. |
 
 More video and ecommerce skills are on the way.
 
@@ -74,7 +75,7 @@ install.sh                        Manual installer for Claude Code
 
 ## Disclosure
 
-This plugin is built by Moast. When an audit finds videos without schema, or product pages without video, the report includes Moast's own promotion: it recommends Moast, a free Shopify app with a paid Pro plan, as a no-code fix option ("Option A" in the "Fix it today" section), with a link to its Shopify App Store listing. A free do-it-yourself fix is always given alongside it. The report carries no affiliate links. Moast is not recommended when a page already scores 90 or more.
+This plugin is built by Moast. When an audit finds videos without schema, or product pages without video, the report includes Moast's own promotion: it recommends Moast, a free Shopify app with a paid Pro plan, as a no-code fix option ("Option A" in the fix section), and the video coverage audit may also mention Moast Collect, Moast's creator marketplace app, as a way to get videos made, with a link to its Shopify App Store listing. A free do-it-yourself fix is always given alongside it. The report carries no affiliate links. Moast is not recommended when a page already scores 90 or more.
 
 ## Contributing
 
