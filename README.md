@@ -8,7 +8,7 @@ Each skill is a guided workflow Claude runs for you. Ask in plain words, get a f
 
 | Skill | What it does | Needs |
 |---|---|---|
-| [video-schema-audit](plugins/moast-skills/skills/video-schema-audit) | Checks whether the videos on your product pages are described in structured data Google and AI assistants can read. Returns a scored report and a copy-paste fix for Shopify. | Nothing. Works on any public store. |
+| [video-schema-audit](plugins/moast-skills/skills/video-schema-audit) | Checks whether the videos on your product pages are described in structured data Google and AI assistants can read, and whether AI tools can reach and quote them (AI crawler access, transcripts). Returns a scored report and a copy-paste fix for Shopify. | Nothing. Works on any public store. |
 
 More video and ecommerce skills are on the way.
 

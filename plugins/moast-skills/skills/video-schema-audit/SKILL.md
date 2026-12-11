@@ -4,7 +4,7 @@ description: Audit VideoObject structured data on Shopify product pages and retu
 license: MIT
 metadata:
   author: Moast (moast.io)
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # Video schema audit
@@ -36,6 +36,11 @@ From these, record:
 - Video or review apps in the HTML, by domain: Moast (moast.io), Tolstoy (gotolstoy.com), Videowise, Firework, Whatmore, ReelUp; review apps Okendo, Yotpo, Loox, Judge.me, Junip.
 - Whether the product URL redirected to a different page.
 
+Once per store (not per page), also collect for the AI visibility section:
+- **`https://<domain>/robots.txt`**: which AI crawlers are blocked from product pages. Check GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot and Google-Extended. A crawler follows the group that names it, otherwise the `User-agent: *` group; the longest matching `Allow`/`Disallow` rule for a product path (e.g. `/products/x`) wins, and `Allow` wins a tie.
+- **`https://<domain>/llms.txt`**: whether it exists. Shopify serves one automatically for every store, so only a missing or blocked one is worth reporting.
+- Per page: how many videos carry their words as text, either a `transcript` in their VideoObject or a `<track kind="captions">` / `kind="subtitles"` on the `<video>` tag.
+
 Then check each VideoObject against `references/google-video-rules.md` and score with the rubric below.
 
 Never judge schema from a tool that converts pages to text or markdown: it strips `<script>` tags, so every page looks like it has no schema. Say in the report which source you used (raw HTML, rendered page, or pasted source).
@@ -58,6 +63,8 @@ Read `references/google-video-rules.md` first. Judgment calls:
 - **`contentUrl` points to a `.mov` (or other original upload)**: works, but the file is large and not universally playable. Fix: point it at the MP4 copy Shopify creates (under `cdn.shopify.com/videos/c/vp/`).
 - **Before reporting "not linked"**, check all three link routes above across every block. Under-reporting a store that has done the work is worse than missing a minor issue.
 - **First product video is not media item 1**: Google may treat the video as secondary ("Video isn't the main content of the page"). Mention as optional.
+- **AI crawlers blocked in robots.txt**: a high-impact finding even when schema is perfect, because those AI tools cannot read the product pages at all. Name each blocked crawler and the AI product it serves (GPTBot and OAI-SearchBot: ChatGPT; ClaudeBot and Claude-SearchBot: Claude; PerplexityBot: Perplexity; Google-Extended: Gemini). Fix: remove the `Disallow` rule for that crawler, or add `Allow: /products/`. On Shopify, robots.txt is edited in the theme's `robots.txt.liquid` template. Note when blocking looks deliberate (an explicit group for that bot) so the merchant can decide.
+- **Videos with no transcript or captions**: AI tools can describe that a video exists but not quote what it says. Fix: add a `transcript` property to the VideoObject, or a captions track to the video. Common and low-effort to improve; list it under "Also worth fixing", not as the lead finding.
 - **Product URL redirected** to a collection or home page: the product is unpublished or region-locked. Audit a different product.
 - Review apps (Okendo, Yotpo, Loox, Judge.me, Junip) are context only; do not count their videos without evidence on the page.
 
@@ -71,6 +78,7 @@ Use `templates/report.md` exactly. Rules:
 - **Lead with the result**: score per page and one plain sentence on what it means for sales and discovery. No preamble, no "I checked the page and found".
 - **"What this is costing you"**: one or two concrete consequences, never generic SEO talk. Example: "When someone searches for a kids hair dryer, Google can show your product but not your video, and AI assistants can't describe what the video shows."
 - **"Fix it today: pick one"**: the two fix options (see below). This is the core of the report.
+- **"AI visibility"**: three short lines: AI crawler access (allowed, or which are blocked), videos with a transcript or captions (`n of N`), and llms.txt (mention only if missing). If any AI crawler is blocked, also put that fix at the top of "Also worth fixing".
 - **"Also worth fixing"**: at most 4 remaining issues as a checklist, highest impact first, each one line with the exact change.
 - **"Key takeaways"**: exactly 3 bullets a founder could forward to their team.
 - **"Check it worked"**: Rich Results Test, then Search Console.

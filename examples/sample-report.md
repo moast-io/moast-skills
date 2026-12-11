@@ -47,8 +47,13 @@ This covers the 13-second video in your product gallery. For the Vimeo setup vid
 </script>
 ```
 
+## AI visibility
+- **AI crawlers:** allowed. ChatGPT, Claude, Perplexity and Gemini can read your product pages.
+- **Video transcripts:** 0 of 2 videos have a transcript or captions AI tools can quote.
+
 ## Also worth fixing
 - [ ] Write a product description. It is empty on the page and in your schema.
+- [ ] Add a `transcript` to each video's schema (or captions to the video) so AI tools can quote what it says.
 - [ ] Add alt text to the gallery video (Products > the product > click the video > Add alt text).
 - [ ] Consider moving the video from slot 3 to slot 1 in the gallery, so Google treats it as main content.
 

@@ -80,6 +80,7 @@ class PageParser(HTMLParser):
         self._in_script = False
         self.microdata_video = 0
         self.og_video = []
+        self.caption_tracks = 0
         self.title = ""
         self._in_title = False
         self.canonical = None
@@ -100,6 +101,8 @@ class PageParser(HTMLParser):
             self._cur_video = {"src": a.get("src", ""), "poster": a.get("poster", ""),
                                "sources": [], "data_src": a.get("data-src", "")}
             self.video_tags.append(self._cur_video)
+        elif tag == "track" and a.get("kind", "").lower() in ("captions", "subtitles"):
+            self.caption_tracks += 1
         elif tag == "source" and self._cur_video is not None:
             s = a.get("src") or a.get("data-src")
             if s:
@@ -509,6 +512,14 @@ def audit_page(url, html=None):
         first = min(v["position"] for v in shop["videos"])
         out["first_video_media_position"] = first
 
+    # Videos AI tools can read as text: a transcript in the schema, or a caption track
+    n_transcripts = sum(1 for n, _, _ in video_objects
+                        if (isinstance(n.get("transcript"), str) and n["transcript"].strip()) or
+                        (n.get("transcript") and not isinstance(n.get("transcript"), str)))
+    out["caption_tracks"] = pp.caption_tracks
+    out["videos_with_text"] = min(out.get("videos_detected_total", 0) or len(video_objects),
+                                  n_transcripts + pp.caption_tracks)
+
     out["summary"] = summarize(out)
     return out
 
@@ -557,6 +568,79 @@ def summarize(r):
             "jsonld_errors": len(r.get("jsonld_errors", []))}
 
 
+AI_BOTS = {"GPTBot": "ChatGPT", "OAI-SearchBot": "ChatGPT", "ChatGPT-User": "ChatGPT",
+           "ClaudeBot": "Claude", "Claude-SearchBot": "Claude", "PerplexityBot": "Perplexity",
+           "Google-Extended": "Gemini"}
+
+
+def robots_blocked_bots(text, path="/products/example-product"):
+    """AI crawlers blocked from a product path, per RFC 9309 (own group else *, longest match, Allow wins ties)."""
+    groups, cur, last_agent = [], None, False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        m = re.match(r"^([A-Za-z-]+)\s*:\s*(.*)$", line)
+        if not m:
+            continue
+        key, val = m.group(1).lower(), m.group(2).strip()
+        if key == "user-agent":
+            if cur is None or not last_agent:
+                cur = {"agents": [], "rules": []}
+                groups.append(cur)
+            cur["agents"].append(val.lower())
+            last_agent = True
+        elif key in ("allow", "disallow") and cur is not None:
+            if val:
+                cur["rules"].append((key == "allow", val))
+            last_agent = False
+        else:
+            last_agent = False
+
+    def matches(pattern):
+        rx = "^" + re.escape(pattern).replace(r"\*", ".*")
+        if rx.endswith(r"\$"):
+            rx = rx[:-2] + "$"
+        return re.match(rx, path) is not None
+
+    blocked = []
+    for bot in AI_BOTS:
+        mine = [g for g in groups if bot.lower() in g["agents"]] or [g for g in groups if "*" in g["agents"]]
+        best = None
+        for g in mine:
+            for allow, pat in g["rules"]:
+                if matches(pat) and (best is None or len(pat) > best[1] or (len(pat) == best[1] and allow)):
+                    best = (allow, len(pat))
+        if best and not best[0]:
+            blocked.append(bot)
+    return blocked
+
+
+def check_ai_access(url):
+    p = urllib.parse.urlparse(url)
+    root = f"{p.scheme}://{p.netloc}"
+    res = {}
+    try:
+        _, _, body = fetch(root + "/robots.txt", accept="text/plain")
+        if body.lstrip().startswith("<"):
+            raise ValueError("robots.txt returned HTML")
+        blocked = robots_blocked_bots(body)
+        res["robots_checked"] = True
+        res["blocked_ai_crawlers"] = [{"crawler": b, "serves": AI_BOTS[b]} for b in blocked]
+    except Exception as e:  # noqa: BLE001
+        res["robots_checked"] = False
+        res["robots_error"] = str(e)[:160]
+    try:
+        req = urllib.request.Request(root + "/llms.txt", headers={"User-Agent": UA, "Accept": "text/plain"})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            ctype = r.headers.get("Content-Type", "")
+            body = r.read(2000).decode("utf-8", "replace")
+        res["llms_txt"] = bool(body.strip()) and "html" not in ctype.lower() and not body.lstrip().startswith("<")
+    except urllib.error.HTTPError as e:
+        res["llms_txt"] = False if e.code == 404 else None
+    except Exception:  # noqa: BLE001
+        res["llms_txt"] = None
+    return res
+
+
 def check_sitemap(url):
     p = urllib.parse.urlparse(url)
     root = f"{p.scheme}://{p.netloc}"
@@ -602,7 +686,12 @@ def main():
     if not results:
         ap.error("Give at least one URL or --html file")
 
-    report = {"tool": "moast-video-schema-audit", "version": "1.3.0", "pages": results}
+    report = {"tool": "moast-video-schema-audit", "version": "1.4.0", "pages": results}
+    first = results[0].get("final_url") or results[0]["url"]
+    if results[0].get("fetched") and not args.html:
+        report["ai_visibility"] = check_ai_access(first)
+        report["ai_visibility"]["videos_with_text"] = sum(r.get("videos_with_text", 0) for r in results)
+        report["ai_visibility"]["videos_total"] = sum(r.get("videos_detected_total", 0) for r in results)
     if args.sitemap:
         report["sitemap"] = check_sitemap(results[0].get("final_url") or results[0]["url"])
     json.dump(report, sys.stdout, indent=2, ensure_ascii=False)

@@ -28,6 +28,11 @@ _Disclosure: this audit skill is made by Moast._
 
 {If some videos are outside product media, add: "This covers videos in your product gallery. For the {video} in {location}, add a second Custom Liquid block with:" followed by a filled-in JSON-LD block.}
 
+## AI visibility
+- **AI crawlers:** {Allowed: ChatGPT, Claude, Perplexity and Gemini can read your product pages. / Blocked in robots.txt: {crawlers} ({AI tools}).}
+- **Video transcripts:** {n} of {N} videos have a transcript or captions AI tools can quote.
+- {Only if missing: **llms.txt:** not found at yourstore.com/llms.txt.}
+
 ## Also worth fixing
 - [ ] {Issue, one line, exact change}
 - [ ] {Issue}

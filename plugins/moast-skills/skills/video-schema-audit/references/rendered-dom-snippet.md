@@ -11,8 +11,13 @@ window.scrollTo(0, document.body.scrollHeight / 2);
 await new Promise(r => setTimeout(r, 3000));
 const html = document.documentElement.outerHTML.toLowerCase();
 const apps = { Moast: 'moast.io', Tolstoy: 'gotolstoy.com', Videowise: 'videowise.com', Firework: 'fireworkapi.com', Whatmore: 'whatmore', ReelUp: 'reelup.io', Okendo: 'okendo.io', Yotpo: 'yotpo.com', Loox: 'loox.io', 'Judge.me': 'judge.me', Junip: 'junip.co' };
+const robots = await fetch('/robots.txt').then(r => r.ok ? r.text() : '').catch(() => '');
+const llms = await fetch('/llms.txt').then(r => r.ok && !/html/i.test(r.headers.get('content-type') || '')).catch(() => null);
 JSON.stringify({
   url: location.href,
+  robots,
+  llmsTxt: llms,
+  captionTracks: document.querySelectorAll('video track[kind="captions"], video track[kind="subtitles"]').length,
   title: document.title,
   jsonld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent.trim()),
   videos: [...document.querySelectorAll('video')].map(v => ({ src: v.currentSrc || v.src || (v.querySelector('source') || {}).src || '', poster: v.poster || '' })),
@@ -22,5 +27,6 @@ JSON.stringify({
 ```
 
 3. Parse each `jsonld` entry. An entry that fails to parse is a finding (invalid JSON-LD).
+4. Check `robots` for AI crawler rules as described in SKILL.md. `robots` and `llmsTxt` are the same for every page, so read them once.
 
 When reporting, say the result came from the rendered page. Videos and schema that only appear after rendering are visible to Google but usually not to AI crawlers.

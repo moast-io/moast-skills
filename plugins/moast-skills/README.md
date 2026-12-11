@@ -4,7 +4,7 @@ Free Claude skills for Shopify merchants and agencies, built by [Moast](https://
 
 ## Skills
 
-**video-schema-audit**: checks whether the videos on your product pages are described in structured data that Google and AI assistants can read. Returns a score out of 100 per page, what it is costing you, two ways to fix it (including a paste-in block for your Shopify theme), and how to confirm the fix.
+**video-schema-audit**: checks whether the videos on your product pages are described in structured data that Google and AI assistants can read. Also checks AI visibility: whether robots.txt blocks AI crawlers and whether videos have transcripts AI tools can quote. Returns a score out of 100 per page, what it is costing you, two ways to fix it (including a paste-in block for your Shopify theme), and how to confirm the fix.
 
 ## Use it
 

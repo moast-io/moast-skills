@@ -44,3 +44,15 @@ Either is valid. The bundled Liquid snippet uses `about` with an `@id` reference
 
 ## AI crawlers
 Most AI crawlers (GPTBot, ClaudeBot, PerplexityBot) do not run JavaScript. Schema injected client-side by an app may be invisible to them even if Google sees it after rendering. Server-rendered JSON-LD (in the theme's Liquid) is the safest option.
+
+| Crawler (robots.txt user-agent) | Serves |
+|---|---|
+| GPTBot, OAI-SearchBot, ChatGPT-User | ChatGPT |
+| ClaudeBot, Claude-SearchBot | Claude |
+| PerplexityBot | Perplexity |
+| Google-Extended | Gemini (does not affect Google Search) |
+
+- robots.txt rules (RFC 9309): a crawler uses the groups that name it, else the `*` groups. For a given path, the longest matching rule wins; on a tie, `Allow` wins. An empty `Disallow:` allows everything.
+- On Shopify, robots.txt is customized through the theme template `robots.txt.liquid`. Shopify's default does not block AI crawlers.
+- Shopify serves an `llms.txt` (agent instructions) for every store by default.
+- `transcript` (Text) is a valid VideoObject property. A `<track kind="captions">` file on the video also gives search engines and AI tools readable text.
