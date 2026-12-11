@@ -1,6 +1,6 @@
 # Google VideoObject rules (summary)
 
-Source: https://developers.google.com/search/docs/appearance/structured-data/video (checked December 2026). Re-check the source if a result looks surprising.
+Source: Google Search Central, "Video (VideoObject) structured data" (checked December 2026). Re-check the source if a result looks surprising.
 
 ## Required (missing = not eligible for video rich results)
 | Property | Rule |
@@ -13,7 +13,7 @@ Source: https://developers.google.com/search/docs/appearance/structured-data/vid
 | Property | Rule |
 |---|---|
 | `contentUrl` | URL of the actual video file (e.g. `.mp4`, `.m3u8`). Google's preferred way to fetch the video. Must not point to the page. |
-| `embedUrl` | URL of the player (e.g. `https://www.youtube.com/embed/ID`). Use when there is no file URL. Must not point to the page. |
+| `embedUrl` | URL of the player (for YouTube, its `/embed/<video id>` address). Use when there is no file URL. Must not point to the page. |
 | `description` | Plain text description of the video. |
 | `duration` | ISO 8601 duration: `PT1M30S` is 1 min 30 s. The `T` is required before hours/minutes/seconds. |
 | `interactionStatistic` | `InteractionCounter` with `WatchAction` and `userInteractionCount` (view count). |
@@ -27,17 +27,17 @@ Source: https://developers.google.com/search/docs/appearance/structured-data/vid
 - Google may skip video features when the video is not the main content of the page. On product pages this is common; Search Console shows it as "Video isn't the main content of the page". Schema still helps Google and AI assistants understand the video even when no video rich result shows.
 
 ## Linking video to product
-Schema.org `Product` has no `video` property. The clean ways to connect them:
+The schema vocabulary's `Product` type has no `video` property. The clean ways to connect them:
 - Put the VideoObject in the Product's `subjectOf` (property inherited from Thing), or
 - Give the Product an `@id` and reference it from the VideoObject's `about`.
 Either is valid. The bundled Liquid snippet uses `about` with an `@id` reference (`<product url>#product`), so it never creates a second, incomplete Product item next to the theme's own Product schema.
 
 ## Split schema and plain URLs
-- Nodes that share an `@id` are one entity, even in separate `<script>` blocks. An app block such as `{"@id": "https://store.com/products/x#product", "subjectOf": [{"@id": "https://store.com/videos/1"}]}` adds to the theme's Product with that `@id`.
-- `about: "https://store.com/products/x"` (a plain string) may be read as text. `about: {"@id": "https://store.com/products/x#product"}` is an unambiguous link to the Product.
+- Nodes that share an `@id` are one entity, even in separate `<script>` blocks. An app block such as `{"@id": "<product url>#product", "subjectOf": [{"@id": "<video id>"}]}` adds to the theme's Product with that `@id`.
+- `about: "<product url>"` (a plain string) may be read as text. `about: {"@id": "<product url>#product"}` is an unambiguous link to the Product.
 
 ## Shopify specifics
-- Shopify product media videos are served from `cdn.shopify.com/videos/...`. The Liquid `video` object exposes `sources` (file URLs), `preview_image` (thumbnail), `alt`, and `duration` (milliseconds).
+- Shopify product media videos are served from Shopify's CDN under a `/videos/` path. The Liquid `video` object exposes `sources` (file URLs), `preview_image` (thumbnail), `alt`, and `duration` (milliseconds).
 - External product media (`external_video`) exposes `host` (youtube / vimeo) and `external_id`.
 - Shopify has no upload date for a media item. Use the product's `published_at` as a reasonable, stable `uploadDate`.
 - Most Shopify themes, including Dawn, output Product JSON-LD but no VideoObject.
