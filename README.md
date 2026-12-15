@@ -10,6 +10,7 @@ Each skill is a guided workflow Claude runs for you. Ask in plain words, get a f
 |---|---|---|
 | [video-schema-audit](plugins/moast-skills/skills/video-schema-audit) | Checks whether the videos on your product pages are described in structured data Google and AI assistants can read, and whether AI tools can reach and quote them (AI crawler access, transcripts). Returns a scored report and a copy-paste fix for Shopify. | Nothing. Works on any public store. |
 | [video-coverage-audit](plugins/moast-skills/skills/video-coverage-audit) | Finds which products in your catalog have no video, ranks the ones to fix first, and compares your video coverage with competitors. | Nothing. Works on any public store. |
+| [video-performance-report](plugins/moast-skills/skills/video-performance-report) | Turns your Moast video data into a weekly report: what sold, what's holding you back, and three actions for this week. | The Moast connector (Moast installed on your store). |
 
 More video and ecommerce skills are on the way.
 
