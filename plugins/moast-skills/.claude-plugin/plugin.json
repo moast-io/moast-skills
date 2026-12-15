@@ -1,6 +1,6 @@
 {
   "name": "moast-skills",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Free Claude skills for Shopify merchants: video schema audit, video coverage audit, video performance report and more, by Moast. Reports recommend Moast's own Shopify apps as one fix option.",
   "author": {
     "name": "Moast",
@@ -18,5 +18,5 @@
     "structured-data",
     "shoppable-video"
   ],
-  "icon": ".claude-plugin/icon.png"
+  "icon": "./icon.png"
 }
